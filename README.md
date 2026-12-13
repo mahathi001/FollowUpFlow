@@ -92,7 +92,7 @@ supabase/migrations/    SQL schema
 
 Prerequisites: Node 20+, a free Supabase project.
 
-1. **Database:** in Supabase, open **SQL Editor**, paste [`supabase/migrations/001_init.sql`](supabase/migrations/001_init.sql), click **Run**.
+1. **Database:** in Supabase, open **SQL Editor**, paste [`supabase/migrations/001_init.sql`](supabase/migrations/001_init.sql), click **Run**. Then do the same with [`supabase/migrations/002_grants.sql`](supabase/migrations/002_grants.sql), which grants the API roles access to the tables (needed on projects that don't expose new tables to the Data API automatically).
    For instant sign-up, turn off **Authentication → Sign In / Providers → Email → Confirm email**.
 2. **Env:** `cp .env.example .env` and fill in the values from **Project Settings → API Keys**.
 3. **Install and run:**
