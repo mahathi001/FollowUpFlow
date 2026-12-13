@@ -22,9 +22,14 @@ export async function requireUser(req: Request, _res: Response, next: NextFuncti
   try {
     const token = bearer(req);
     if (!token) throw unauthorized();
-    const { data, error } = await supabaseAdmin().auth.getUser(token);
-    if (error || !data.user) throw unauthorized("Session expired. Please log in again.");
-    req.userId = data.user.id;
+    // getClaims verifies the JWT signature locally against the project's public
+    // signing keys (JWKS, cached), so most requests need no round trip to Supabase Auth.
+    const { data, error } = await supabaseAdmin().auth.getClaims(token);
+    const userId = data?.claims?.sub;
+    if (error || !userId || data.claims.role !== "authenticated") {
+      throw unauthorized("Session expired. Please log in again.");
+    }
+    req.userId = userId;
     next();
   } catch (err) {
     next(err);
