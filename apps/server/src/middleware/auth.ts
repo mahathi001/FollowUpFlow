@@ -31,10 +31,22 @@ export async function requireUser(req: Request, _res: Response, next: NextFuncti
   }
 }
 
+/**
+ * Claude's connector dialog can send a key as "Authorization: Bearer <key>",
+ * as a bare "Authorization: <key>", or as "x-api-key: <key>". Accept all three.
+ */
+function apiKeyFrom(req: Request): string | null {
+  const xApiKey = req.headers["x-api-key"];
+  if (typeof xApiKey === "string" && xApiKey.trim()) return xApiKey.trim();
+  const auth = (req.headers.authorization ?? "").trim();
+  if (!auth) return null;
+  return bearer(req) ?? (auth.includes(" ") ? null : auth);
+}
+
 /** Claude (MCP) requests: verifies the user's personal API key. */
 export async function requireApiKey(req: Request, _res: Response, next: NextFunction) {
   try {
-    const token = bearer(req);
+    const token = apiKeyFrom(req);
     if (!token) {
       throw unauthorized(
         "Missing API key. Add the header 'Authorization: Bearer <your FollowUpFlow API key>'.",
