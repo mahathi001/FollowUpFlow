@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router";
 import { AuthProvider, useAuth } from "./lib/auth";
-import { supabaseConfigured } from "./lib/supabase";
+import { supabaseConfigError, supabaseConfigured } from "./lib/supabase";
 import { Layout } from "./components/Layout";
 import { Landing } from "./pages/Landing";
 import { Login } from "./pages/Login";
@@ -29,9 +29,13 @@ function ReturnTo() {
 export default function App() {
   if (!supabaseConfigured) {
     return (
-      <p className="p-8 text-center text-sm text-red-700">
-        Missing VITE_SUPABASE_URL / VITE_SUPABASE_PUBLISHABLE_KEY. See README.
-      </p>
+      <div className="mx-auto max-w-lg p-8 text-center text-sm text-red-700">
+        <p className="font-semibold">FollowUpFlow is not configured correctly.</p>
+        <p className="mt-2">{supabaseConfigError}</p>
+        <p className="mt-2 text-slate-500">
+          Fix the environment variable in your hosting settings, then redeploy (VITE_* values are read at build time).
+        </p>
+      </div>
     );
   }
   return (

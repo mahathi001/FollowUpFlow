@@ -4,7 +4,9 @@
  * the error surfaces only when the value is actually needed.
  */
 function required(name: string, fallbackName?: string): string {
-  const value = process.env[name] ?? (fallbackName ? process.env[fallbackName] : undefined);
+  const raw = process.env[name] ?? (fallbackName ? process.env[fallbackName] : undefined);
+  // Values pasted into a hosting dashboard often carry stray spaces or quotes.
+  const value = raw?.trim().replace(/^["']|["']$/g, "").trim();
   if (!value) throw new Error(`Missing required environment variable ${name}`);
   return value;
 }
